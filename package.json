@@ -1,0 +1,29 @@
+{
+  "name": "pulse",
+  "private": true,
+  "type": "module",
+  "description": "Pulse: real-user performance and error monitoring (Core Web Vitals, JS errors with breadcrumbs, release tracking).",
+  "scripts": {
+    "dev:server": "node --watch server/dev.js",
+    "dev:client": "npm --prefix client run dev",
+    "build:sdk": "esbuild sdk/pulse.js --bundle --minify --format=iife --target=es2019 --outfile=client/public/pulse.js",
+    "build": "npm run build:sdk && npm --prefix client ci && npm --prefix client run build",
+    "seed": "node server/seed.js",
+    "test": "node --test server/test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.5",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.4",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "web-vitals": "^5.1.0"
+  }
+}
