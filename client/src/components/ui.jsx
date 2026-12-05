@@ -68,7 +68,7 @@ export function RatingIcon({ rating, className = "h-4 w-4" }) {
 export function RatingBadge({ rating, short = false, className = "" }) {
     if (!rating) return <span className={`text-xs text-slate-400 ${className}`}>No data</span>;
     return (
-        <span className={`inline-flex items-center gap-1 text-xs font-semibold text-slate-700 ${className}`}>
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-slate-700 ${className}`}>
             <RatingIcon rating={rating} className="h-3.5 w-3.5" />
             {short && RATING[rating].short ? RATING[rating].short : RATING[rating].label}
         </span>

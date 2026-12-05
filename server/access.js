@@ -23,7 +23,7 @@ export async function ownedSite(req, id = req.params.id) {
 
 export const RANGES = {
     "24h": { ms: 86_400_000, unit: "hour", bin: 1 },
-    "7d": { ms: 7 * 86_400_000, unit: "hour", bin: 6 },
+    "7d": { ms: 7 * 86_400_000, unit: "hour", bin: 12 },
     "30d": { ms: 30 * 86_400_000, unit: "day", bin: 1 }
 };
 

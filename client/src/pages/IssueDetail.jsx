@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowLeftRight, CircleCheck, Compass, EyeOff, MousePointerClick, RotateCcw, Terminal, Zap } from "lucide-react";
 import { api } from "../api.js";
-import { fmtDateTime, fmtInt, timeAgo, useApi, useFilters } from "../lib.js";
+import { fmtDateTime, fmtInt, timeAgo, TZ, useApi, useFilters } from "../lib.js";
 import { Card, ErrorBox, PageLoader, Skeleton, Spinner } from "../components/ui.jsx";
 import { DailyBars, ShareBar } from "../charts/small.jsx";
 import { IssueBadges, IssueTitle } from "./Issues.jsx";
@@ -71,7 +71,7 @@ function Breadcrumbs({ event }) {
                             {c.level && <span className={`text-xs font-semibold ${bad ? "text-red-700" : "text-amber-700"}`}>{c.level}</span>}
                             <span className="ml-auto font-mono text-xs tabular text-slate-400">{secs(c.at)}</span>
                         </div>
-                        <p className="break-all font-mono text-xs text-slate-800">{c.text}</p>
+                        <p className="font-mono text-xs text-slate-800 [overflow-wrap:anywhere]">{c.text}</p>
                     </li>
                 );
             })}
@@ -83,7 +83,7 @@ function Breadcrumbs({ event }) {
                     <span className="text-xs font-semibold uppercase tracking-wide text-red-700">Error</span>
                     <span className="ml-auto font-mono text-xs text-slate-400">0 s</span>
                 </div>
-                <p className="break-all font-mono text-xs text-slate-900">{event.message}</p>
+                <p className="font-mono text-xs text-slate-900 [overflow-wrap:anywhere]">{event.message}</p>
             </li>
         </ol>
     );
@@ -112,7 +112,7 @@ export default function IssueDetail() {
     const { site } = useOutletContext();
     const { issueId } = useParams();
     const { search } = useFilters();
-    const { data, error, loading, setData, reload } = useApi(`/issues/${issueId}`);
+    const { data, error, loading, setData, reload } = useApi(`/issues/${issueId}?tz=${encodeURIComponent(TZ)}`);
     const [eventId, setEventId] = useState(null);
     const [event, setEvent] = useState(null);
     const [busy, setBusy] = useState("");

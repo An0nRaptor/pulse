@@ -42,7 +42,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
         const y = linear(0, top, H - M.bottom, M.top);
         const maxViews = Math.max(1, ...data.traffic.map(b => b.views));
         const sy = linear(0, maxViews, STRIP - 4, 6);
-        return { x, y, sy, ticks, top, time: timeTicks(from, to, bucketMs) };
+        return { x, y, sy, ticks, top, time: timeTicks(from, to, bucketMs, width - M.left - M.right) };
     }, [width, data, keys, from, to, bucketMs, m.good]);
 
     // All bucket start times present in any series, for the tooltip.
@@ -100,7 +100,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
     return (
         <div ref={ref} className="relative select-none">
             {geo && (
-                <svg width={width} height={H + STRIP} role="img" aria-label={`${m.name} 75th percentile over time${keys.length > 1 ? ", desktop and mobile" : ""}. Use the table view for exact values.`} onMouseMove={onMove} onMouseLeave={() => setHover(null)} className="block overflow-visible">
+                <svg width={width} height={H + STRIP + 18} role="img" aria-label={`${m.name} 75th percentile over time${keys.length > 1 ? ", desktop and mobile" : ""}. Use the table view for exact values.`} onMouseMove={onMove} onMouseLeave={() => setHover(null)} className="block overflow-visible">
                     {/* Grid + y axis */}
                     {geo.ticks.map(t => (
                         <g key={t}>
@@ -184,7 +184,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
                     </g>
                 </svg>
             )}
-            {!geo && <div style={{ height: H + STRIP }} />}
+            {!geo && <div style={{ height: H + STRIP + 18 }} />}
             {empty && geo && <p className="absolute inset-x-0 top-24 text-center text-sm text-slate-500">No {metric} measurements in this period.</p>}
             {tooltip}
         </div>

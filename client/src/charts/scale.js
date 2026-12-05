@@ -33,10 +33,13 @@ export function niceTicks(max, count = 4) {
     return { ticks, top: ticks[ticks.length - 1] };
 }
 
-export function timeTicks(from, to, bucketMs) {
+// Steps are picked so labels stay at least ~70px apart.
+export function timeTicks(from, to, bucketMs, plotWidth = 800) {
     const span = to - from;
     const day = 86_400_000;
-    const step = span <= 1.1 * day ? 4 * 3_600_000 : span <= 8 * day ? day : 5 * day;
+    const steps = [3, 4, 6, 12, 24, 48, 72, 120, 168, 240].map(h => h * 3_600_000);
+    const maxTicks = Math.max(2, Math.floor(plotWidth / 70));
+    const step = steps.find(s => span / s <= maxTicks && (span > 1.1 * day ? s >= day : true)) || steps[steps.length - 1];
     const first = Math.ceil(from / step) * step;
     const ticks = [];
     for (let t = first; t <= to; t += step) ticks.push(t);

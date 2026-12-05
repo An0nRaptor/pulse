@@ -6,5 +6,6 @@ export default defineConfig({
     server: {
         // In development the API runs separately (npm run dev:server).
         proxy: { "/api": "http://localhost:4100" }
-    }
+    },
+    preview: { proxy: { "/api": "http://localhost:4100" } }
 });

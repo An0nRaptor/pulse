@@ -58,8 +58,8 @@ function MetricCard({ metric, data, active, onSelect, range }) {
             className={`card flex h-full flex-col p-4 text-left transition ${active ? "border-brand-500 ring-2 ring-brand-500/20" : "hover:border-slate-300"}`}
         >
             <span className="flex items-start justify-between gap-2">
-                <span>
-                    <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">{m.short}</span>
+                <span className="min-w-0">
+                    <span className="block truncate text-xs font-medium uppercase tracking-wide text-slate-500">{m.short}</span>
                     <span className="block text-sm font-semibold text-slate-900" title={m.name}>
                         {metric}
                     </span>
@@ -74,11 +74,13 @@ function MetricCard({ metric, data, active, onSelect, range }) {
             <span className="mt-4 block">
                 <DistributionBar dist={data.dist} />
             </span>
-            <span className="mt-auto flex items-center gap-1.5 pt-3 text-xs text-slate-500">
-                <Target className="h-3.5 w-3.5" />
-                Budget {fmtMetric(metric, data.budget)}
-                {data.p75 != null && <span className={overBudget ? "font-semibold text-red-700" : "font-semibold text-[#006c10]"}>{overBudget ? "· over" : "· within"}</span>}
-                <span className="ml-auto tabular">{fmtCompact(data.count)} samples</span>
+            <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <Target className="h-3.5 w-3.5" />
+                    Budget {fmtMetric(metric, data.budget)}
+                    {data.p75 != null && <span className={overBudget ? "font-semibold text-red-700" : "font-semibold text-[#006c10]"}>{overBudget ? "over" : "met"}</span>}
+                </span>
+                <span className="whitespace-nowrap tabular">{fmtCompact(data.count)} samples</span>
             </span>
         </button>
     );
@@ -282,7 +284,7 @@ export default function Overview() {
         <div className="space-y-6">
             {summary.error && <ErrorBox onRetry={summary.reload}>{summary.error}</ErrorBox>}
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className={`grid grid-cols-2 gap-4 transition-opacity lg:grid-cols-4 ${summary.loading && s ? "opacity-50" : ""}`} aria-busy={summary.loading}>
                 {s ? (
                     <>
                         <Kpi icon={Users} label="Visits" value={fmtInt(s.traffic.sessions)} delta={<Delta now={s.traffic.sessions} before={s.traffic.prevSessions} invert />} hint={`vs ${rangeLabel(range)}`} />
@@ -304,7 +306,7 @@ export default function Overview() {
                         <p className="text-sm text-slate-500">75th percentile of real visits. Select a metric to chart it.</p>
                     </div>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className={`grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-5 ${summary.loading && s ? "opacity-50" : ""}`} aria-busy={summary.loading}>
                     {METRIC_KEYS.map(k => (s ? <MetricCard key={k} metric={k} data={s.metrics[k]} active={metric === k} onSelect={v => set({ metric: v })} range={range} /> : <Skeleton key={k} className="h-56" />))}
                 </div>
             </section>
@@ -339,11 +341,17 @@ export default function Overview() {
                 }
             >
                 {trend.error && <ErrorBox onRetry={trend.reload}>{trend.error}</ErrorBox>}
-                {trend.data && trend.data.metric === metric ? <TrendChart data={trend.data} metric={metric} view={view} /> : <Skeleton className="h-[304px]" />}
+                {trend.data && trend.data.metric === metric ? (
+                    <div className={`transition-opacity ${trend.loading ? "opacity-50" : ""}`} aria-busy={trend.loading}>
+                        <TrendChart data={trend.data} metric={metric} view={view} />
+                    </div>
+                ) : (
+                    <Skeleton className="h-[322px]" />
+                )}
                 <p className="mt-2 text-xs text-slate-500">{METRICS[metric].help}</p>
             </Card>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 lg:grid-cols-2">
                 <Card title={`What’s affecting ${metric}`} subtitle="Elements that show up most in poor visits">
                     <Attribution siteId={site.id} metric={metric} query={query} />
                 </Card>
