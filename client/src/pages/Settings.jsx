@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate, useOutletContext } from "react-router-dom";
-import { CircleCheck, KeyRound, Loader2, Trash2 } from "lucide-react";
+import { BellRing, CircleCheck, KeyRound, Loader2, Send, Trash2 } from "lucide-react";
 import { api } from "../api.js";
 import { fmtMetric, METRIC_KEYS, METRICS, snippetFor, timeAgo, useApi } from "../lib.js";
-import { Card, ErrorBox, Modal, Spinner } from "../components/ui.jsx";
+import { Card, ErrorBox, Modal, Segmented, Spinner } from "../components/ui.jsx";
 import Snippet from "../components/Snippet.jsx";
 
 function InstallStatus({ siteId }) {
@@ -11,7 +11,7 @@ function InstallStatus({ siteId }) {
     const last = data?.lastEvent;
     return last ? (
         <p className="flex items-center gap-2 text-sm text-slate-700">
-            <CircleCheck className="h-4 w-4 text-[#0aac23]" /> Receiving data. Last page view {timeAgo(last.ts)} on <code className="font-mono text-xs">{last.path}</code> ({last.browser}).
+            <CircleCheck className="h-4 w-4 text-success" /> Receiving data. Last page view {timeAgo(last.ts)} on <code className="font-mono text-xs">{last.path}</code> ({last.browser}).
         </p>
     ) : (
         <p className="flex items-center gap-2 text-sm text-slate-600">
@@ -84,7 +84,7 @@ function General({ site, setSite }) {
                     <button className="btn-primary" disabled={busy}>
                         {busy ? <Spinner className="h-4 w-4" /> : "Save"}
                     </button>
-                    {saved && <span className="text-sm text-[#006c10]">Saved</span>}
+                    {saved && <span className="text-sm text-success">Saved</span>}
                 </div>
             </form>
         </Card>
@@ -118,9 +118,110 @@ function Budgets({ site, setSite }) {
                     <button className="btn-primary" disabled={busy}>
                         {busy ? <Spinner className="h-4 w-4" /> : "Save budgets"}
                     </button>
-                    {saved && <span className="text-sm text-[#006c10]">Saved</span>}
+                    {saved && <span className="text-sm text-success">Saved</span>}
                 </div>
             </form>
+        </Card>
+    );
+}
+
+function AlertSettings({ site, setSite }) {
+    const a = site.alerts;
+    const [webhook, setWebhook] = useState(a.webhook);
+    const [kinds, setKinds] = useState({ onBudget: a.onBudget, onNewIssue: a.onNewIssue, onRegression: a.onRegression });
+    const { busy, error, saved, save } = useSave(site, setSite);
+    const [test, setTest] = useState({ busy: false, error: "", ok: false });
+    const sendTest = async () => {
+        setTest({ busy: true, error: "", ok: false });
+        try {
+            await api(`/sites/${site.id}/alerts/test`, { method: "POST" });
+            setTest({ busy: false, error: "", ok: true });
+        } catch (err) {
+            setTest({ busy: false, error: err.message, ok: false });
+        }
+    };
+    const options = [
+        ["onBudget", "A Core Web Vital goes over budget, or recovers", "Checked every hour on the last 24 hours."],
+        ["onNewIssue", "A new kind of error appears", "Once per error, the first time it’s seen."],
+        ["onRegression", "A resolved error comes back", "When an error you marked resolved happens again."]
+    ];
+    return (
+        <Card title="Alerts" subtitle="Get a message in Discord or Slack when something needs a look. Every alert is also listed on the Alerts tab.">
+            <form
+                id="alerts"
+                className="space-y-4"
+                onSubmit={e => {
+                    e.preventDefault();
+                    save({ alerts: { webhook, ...kinds } });
+                }}
+            >
+                <label className="block">
+                    <span className="label">Webhook URL</span>
+                    <input className="input font-mono text-xs" value={webhook} onChange={e => setWebhook(e.target.value)} placeholder="https://discord.com/api/webhooks/…" spellCheck="false" />
+                    <span className="hint block">
+                        Discord: Server settings → Integrations → Webhooks → New webhook → Copy URL. Slack: add the “Incoming Webhooks” app to a channel. Leave empty to turn off.
+                    </span>
+                </label>
+                <fieldset className="space-y-2.5">
+                    <legend className="label">Alert me when</legend>
+                    {options.map(([k, label, hint]) => (
+                        <label key={k} className="flex items-start gap-2.5">
+                            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" checked={kinds[k]} onChange={e => setKinds(v => ({ ...v, [k]: e.target.checked }))} />
+                            <span className="text-sm">
+                                <span className="font-medium text-slate-800">{label}</span>
+                                <span className="block text-xs text-slate-500">{hint}</span>
+                            </span>
+                        </label>
+                    ))}
+                </fieldset>
+                <ErrorBox>{error || test.error}</ErrorBox>
+                <div className="flex flex-wrap items-center gap-3">
+                    <button className="btn-primary" disabled={busy}>
+                        {busy ? <Spinner className="h-4 w-4" /> : "Save alerts"}
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={sendTest} disabled={!a.webhook || test.busy || webhook !== a.webhook} title={!a.webhook || webhook !== a.webhook ? "Save the webhook URL first" : undefined}>
+                        {test.busy ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" />} Send a test alert
+                    </button>
+                    {saved && <span className="text-sm text-success">Saved</span>}
+                    {test.ok && (
+                        <span className="inline-flex items-center gap-1 text-sm text-success">
+                            <BellRing className="h-4 w-4" /> Sent. Check your channel.
+                        </span>
+                    )}
+                </div>
+            </form>
+        </Card>
+    );
+}
+
+const BADGES = [
+    ["cwv", "Core Web Vitals"],
+    ["LCP", "LCP"],
+    ["INP", "INP"],
+    ["CLS", "CLS"]
+];
+
+function Badge({ site }) {
+    const [metric, setMetric] = useState("cwv");
+    const src = `${location.origin}/api/badge/${site.id}.svg?metric=${metric}`;
+    const href = `${location.origin}/sites/${site.id}`;
+    const label = BADGES.find(b => b[0] === metric)[1];
+    return (
+        <Card title="README badge" subtitle="Show your real-user speed in a GitHub README or on your site. It updates every hour from the last 7 days.">
+            {!site.public ? (
+                <p className="text-sm text-slate-600">Badges only work for public dashboards. Turn on “Public dashboard” under General first.</p>
+            ) : (
+                <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-4">
+                        <Segmented size="sm" label="Badge metric" options={BADGES} value={metric} onChange={setMetric} />
+                        <a href={href} target="_blank" rel="noreferrer">
+                            <img src={src} alt={`${label} badge`} height="20" />
+                        </a>
+                    </div>
+                    <Snippet code={`[![${label}](${src})](${href})`} label="Copy Markdown" />
+                    <Snippet code={`<a href="${href}"><img src="${src}" alt="${label}" height="20"></a>`} label="Copy HTML" />
+                </div>
+            )}
         </Card>
     );
 }
@@ -211,6 +312,8 @@ export default function Settings() {
             </Card>
             <General site={site} setSite={setSite} />
             <Budgets site={site} setSite={setSite} />
+            <AlertSettings site={site} setSite={setSite} />
+            <Badge site={site} />
             <Danger site={site} setSite={setSite} />
         </div>
     );

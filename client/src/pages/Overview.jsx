@@ -5,7 +5,8 @@ import { countryName, flag, fmtCompact, fmtInt, fmtMetric, fmtPct, METRIC_KEYS, 
 import { Card, ErrorBox, RatingBadge, RatingIcon, Segmented, Skeleton } from "../components/ui.jsx";
 import { DistributionBar, ShareBar } from "../charts/small.jsx";
 import TrendChart from "../charts/TrendChart.jsx";
-import { SERIES } from "../charts/scale.js";
+import { INK, SERIES } from "../charts/scale.js";
+import AiExplain from "../components/AiExplain.jsx";
 
 const rangeLabel = r => RANGES.find(([k]) => k === r)?.[1].replace(/^/, "previous ");
 
@@ -19,7 +20,7 @@ function Delta({ now, before, metric, format, invert = false }) {
     const Icon = diff > 0 ? ArrowUpRight : ArrowDownRight;
     const text = metric ? fmtMetric(metric, Math.abs(diff)) : format ? format(Math.abs(diff)) : fmtPct(rel);
     return (
-        <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${worse ? "text-red-700" : "text-[#006c10]"}`}>
+        <span className={`inline-flex items-center gap-0.5 text-xs font-semibold ${worse ? "text-red-700" : "text-success"}`}>
             <Icon className="h-3.5 w-3.5" />
             {text}
         </span>
@@ -78,7 +79,7 @@ function MetricCard({ metric, data, active, onSelect, range }) {
                 <span className="inline-flex items-center gap-1 whitespace-nowrap">
                     <Target className="h-3.5 w-3.5" />
                     Budget {fmtMetric(metric, data.budget)}
-                    {data.p75 != null && <span className={overBudget ? "font-semibold text-red-700" : "font-semibold text-[#006c10]"}>{overBudget ? "over" : "met"}</span>}
+                    {data.p75 != null && <span className={overBudget ? "font-semibold text-red-700" : "font-semibold text-success"}>{overBudget ? "over" : "met"}</span>}
                 </span>
                 <span className="whitespace-nowrap tabular">{fmtCompact(data.count)} samples</span>
             </span>
@@ -115,7 +116,7 @@ function Attribution({ siteId, metric, query }) {
                                     <span className="text-slate-700">{c.cause}</span>
                                     <span className="font-semibold tabular">{fmtPct(c.n / totalCauses)}</span>
                                 </div>
-                                <ShareBar value={c.n / totalCauses} color="#257de0" />
+                                <ShareBar value={c.n / totalCauses} color={INK.series1} />
                                 {c.n / totalCauses >= 0.3 && <p className="mt-1 text-xs text-slate-500">{LCP_ADVICE[c.cause]}</p>}
                             </li>
                         ))}
@@ -273,7 +274,7 @@ function TopPages({ siteId, query, search }) {
 
 export default function Overview() {
     const { site } = useOutletContext();
-    const { range, metric, set, query, search } = useFilters();
+    const { range, device, path, metric, set, query, search } = useFilters();
     const [view, setView] = useState("chart");
     const summary = useApi(`/sites/${site.id}/summary?${query()}`);
     const trend = useApi(`/sites/${site.id}/trend?${query({ metric })}`);
@@ -350,6 +351,8 @@ export default function Overview() {
                 )}
                 <p className="mt-2 text-xs text-slate-500">{METRICS[metric].help}</p>
             </Card>
+
+            <AiExplain siteId={site.id} params={{ kind: "metric", metric, range, device, path }} title={s ? `Why is ${metric} ${fmtMetric(metric, s.metrics[metric].p75)}?` : `Explain ${metric}`} canRefresh={site.isOwner} />
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
                 <Card title={`What’s affecting ${metric}`} subtitle="Elements that show up most in poor visits">

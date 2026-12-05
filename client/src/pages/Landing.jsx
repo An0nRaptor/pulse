@@ -113,7 +113,7 @@ export default function Landing() {
                 </div>
             </section>
 
-            <section className="border-y border-slate-200 bg-white">
+            <section className="border-y border-slate-200 bg-surface">
                 <div className="page grid gap-10 py-16 lg:grid-cols-2">
                     <div>
                         <h2 className="flex items-center gap-2 text-2xl font-semibold">
@@ -131,7 +131,7 @@ export default function Landing() {
                             ["Aggregate", "A serverless API stores raw events in MongoDB and computes 75th percentiles on demand, sliced by page, device, browser, country and release."]
                         ].map(([title, text], i) => (
                             <li key={title} className="flex gap-4">
-                                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{i + 1}</span>
+                                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-surface">{i + 1}</span>
                                 <div>
                                     <h3 className="font-semibold">{title}</h3>
                                     <p className="mt-1 text-sm text-slate-600">{text}</p>

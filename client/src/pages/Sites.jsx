@@ -107,7 +107,7 @@ export default function Sites() {
                 ))}
             </div>
             {data && !data.sites.length && (
-                <EmptyState className="mt-2 bg-white" icon={Globe} title="Add your first site" action={<button className="btn-brand" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add site</button>}>
+                <EmptyState className="mt-2 bg-surface" icon={Globe} title="Add your first site" action={<button className="btn-brand" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Add site</button>}>
                     You’ll get a one-line script tag. Paste it into your site’s HTML and data shows up within a minute.
                 </EmptyState>
             )}

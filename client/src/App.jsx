@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useDemoId } from "./demo.js";
+import { useTheme } from "./theme.js";
 import Header from "./components/Header.jsx";
 import { EmptyState, PageLoader, RequireAuth } from "./components/ui.jsx";
 import Landing from "./pages/Landing.jsx";
@@ -14,6 +15,9 @@ const Pages = lazy(() => import("./pages/Pages.jsx"));
 const Issues = lazy(() => import("./pages/Issues.jsx"));
 const IssueDetail = lazy(() => import("./pages/IssueDetail.jsx"));
 const Settings = lazy(() => import("./pages/Settings.jsx"));
+const Live = lazy(() => import("./pages/Live.jsx"));
+const Releases = lazy(() => import("./pages/Releases.jsx"));
+const Alerts = lazy(() => import("./pages/Alerts.jsx"));
 
 // /demo is a short link to the public demo dashboard.
 function DemoRedirect() {
@@ -30,6 +34,8 @@ function ScrollToTop() {
 }
 
 export default function App() {
+    // Re-render everything on a theme switch: charts read their colours at render.
+    useTheme();
     return (
         <div className="flex min-h-screen flex-col">
             <ScrollToTop />
@@ -46,6 +52,9 @@ export default function App() {
                             <Route path="pages" element={<Pages />} />
                             <Route path="issues" element={<Issues />} />
                             <Route path="issues/:issueId" element={<IssueDetail />} />
+                            <Route path="live" element={<Live />} />
+                            <Route path="releases" element={<Releases />} />
+                            <Route path="alerts" element={<Alerts />} />
                             <Route path="settings" element={<Settings />} />
                         </Route>
                         <Route path="/demo" element={<DemoRedirect />} />
@@ -62,7 +71,7 @@ export default function App() {
                     </Routes>
                 </Suspense>
             </main>
-            <footer className="border-t border-slate-200 bg-white">
+            <footer className="border-t border-slate-200 bg-surface">
                 <div className="page flex flex-col items-center justify-between gap-2 py-6 text-sm text-slate-500 sm:flex-row">
                     <p>Pulse · real-user monitoring</p>
                     <p>

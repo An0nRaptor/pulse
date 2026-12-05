@@ -5,7 +5,10 @@
 // The demo is labelled "simulated" everywhere it's shown.
 import { ErrorEvent, Issue, PageView, RETENTION_DAYS, Vital } from "./models/events.js";
 import Site from "./models/Site.js";
+import Alert from "./models/Alert.js";
+import Insight from "./models/Insight.js";
 import { describeError, recordErrors } from "./ingest.js";
+import { checkBudgets } from "./alerts.js";
 import { rate } from "./vitals.js";
 
 const HOUR = 3_600_000;
@@ -187,12 +190,13 @@ function breadcrumbsFor(history, kind, path) {
 
 // ---------- Generation ----------
 
-async function flush(siteId, buf) {
+async function flush(site, buf) {
+    const siteId = site._id;
     const jobs = [];
     if (buf.pv.length) jobs.push(PageView.insertMany(buf.pv.splice(0), { ordered: false }));
     if (buf.v.length) jobs.push(Vital.insertMany(buf.v.splice(0), { ordered: false }));
     await Promise.all(jobs);
-    if (buf.e.length) await recordErrors(siteId, buf.e.splice(0));
+    if (buf.e.length) await recordErrors(site, buf.e.splice(0));
 }
 
 export async function generate(site, fromMs, toMs) {
@@ -203,8 +207,9 @@ export async function generate(site, fromMs, toMs) {
         // Replay the team's triage day by day, so history has resolves and
         // regressions in the right places.
         if (h >= nextSettle) {
-            await flush(siteId, buf);
+            await flush(site, buf);
             await settleIssues(site, h);
+            await checkBudgets(site, h);
             nextSettle += DAY;
         }
         const start = Math.max(h, fromMs);
@@ -234,10 +239,10 @@ export async function generate(site, fromMs, toMs) {
                 t += 20_000 + rnd() * 70_000;
                 path = resolvePath(nextPage(path));
             }
-            if (buf.v.length > 4000) await flush(siteId, buf);
+            if (buf.v.length > 4000) await flush(site, buf);
         }
     }
-    await flush(siteId, buf);
+    await flush(site, buf);
     await settleIssues(site, toMs);
 }
 
@@ -259,7 +264,7 @@ async function settleIssues(site, nowMs) {
 export async function topUpSimulated(site) {
     const now = Date.now();
     const since = site.simulatedUntil?.getTime() || now - RETENTION_DAYS * DAY;
-    if (now - since < 5 * 60_000) return;
+    if (now - since < 60_000) return;
     const claimed = await Site.updateOne({ _id: site._id, simulatedUntil: site.simulatedUntil ?? null }, { $set: { simulatedUntil: new Date(now) } });
     if (!claimed.modifiedCount) return;
     site.simulatedUntil = new Date(now);
@@ -268,8 +273,9 @@ export async function topUpSimulated(site) {
 
 export async function resetSimulated(site) {
     const filter = { site: site._id };
-    await Promise.all([PageView.deleteMany(filter), Vital.deleteMany(filter), ErrorEvent.deleteMany(filter), Issue.deleteMany(filter)]);
+    await Promise.all([PageView.deleteMany(filter), Vital.deleteMany(filter), ErrorEvent.deleteMany(filter), Issue.deleteMany(filter), Alert.deleteMany(filter), Insight.deleteMany(filter)]);
     site.simulatedUntil = null;
+    site.alerts = { ...(site.alerts?.toObject?.() || {}), overBudget: [] };
     await site.save();
     await topUpSimulated(site);
 }

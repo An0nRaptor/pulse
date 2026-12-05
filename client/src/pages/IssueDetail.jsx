@@ -5,6 +5,8 @@ import { api } from "../api.js";
 import { fmtDateTime, fmtInt, timeAgo, TZ, useApi, useFilters } from "../lib.js";
 import { Card, ErrorBox, PageLoader, Skeleton, Spinner } from "../components/ui.jsx";
 import { DailyBars, ShareBar } from "../charts/small.jsx";
+import { INK } from "../charts/scale.js";
+import AiExplain from "../components/AiExplain.jsx";
 import { IssueBadges, IssueTitle } from "./Issues.jsx";
 
 const FRAME = /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?\s*$|^(.*?)@(.+?):(\d+):(\d+)\s*$/;
@@ -63,7 +65,7 @@ function Breadcrumbs({ event }) {
                 const bad = c.level === "error";
                 return (
                     <li key={i} className="relative">
-                        <span className={`absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full bg-white ring-1 ${bad ? "text-red-600 ring-red-300" : "text-slate-500 ring-slate-200"}`}>
+                        <span className={`absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full bg-surface ring-1 ${bad ? "text-red-600 ring-red-300" : "text-slate-500 ring-slate-200"}`}>
                             <Icon className="h-3 w-3" />
                         </span>
                         <div className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -100,7 +102,7 @@ function TagList({ title, rows, total }) {
                             <span className={`truncate ${title === "Page" || title === "Release" ? "font-mono text-xs" : ""}`}>{title === "Release" && r.key !== "Unknown" ? `v${r.key}` : r.key}</span>
                             <span className="tabular text-slate-500">{Math.round((r.n / Math.max(1, total)) * 100)}%</span>
                         </div>
-                        <ShareBar value={r.n / Math.max(1, total)} color="#6a4ce2" />
+                        <ShareBar value={r.n / Math.max(1, total)} color={INK.bar} />
                     </li>
                 ))}
             </ul>
@@ -211,6 +213,7 @@ export default function IssueDetail() {
 
             <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
                 <div className="min-w-0 space-y-6">
+                    <AiExplain siteId={site.id} params={{ kind: "issue", issueId: issue._id }} title="Why does this error happen?" canRefresh={data.canEdit} />
                     <Card title="Events per day" subtitle="Last 30 days">
                         <DailyBars days={data.daily} />
                     </Card>

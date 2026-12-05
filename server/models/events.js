@@ -23,6 +23,7 @@ const context = {
 
 const pageViewSchema = new mongoose.Schema({ ...context, referrer: String }, { versionKey: false });
 pageViewSchema.index({ site: 1, ts: -1 });
+pageViewSchema.index({ site: 1, release: 1 });
 pageViewSchema.index({ ts: 1 }, ttl);
 
 const vitalSchema = new mongoose.Schema(
@@ -40,6 +41,7 @@ const vitalSchema = new mongoose.Schema(
     { versionKey: false }
 );
 vitalSchema.index({ site: 1, metric: 1, ts: -1 });
+vitalSchema.index({ site: 1, release: 1, metric: 1 });
 vitalSchema.index({ ts: 1 }, ttl);
 
 const breadcrumbSchema = new mongoose.Schema(
@@ -60,6 +62,7 @@ const errorEventSchema = new mongoose.Schema(
 );
 errorEventSchema.index({ site: 1, ts: -1 });
 errorEventSchema.index({ issue: 1, ts: -1 });
+errorEventSchema.index({ site: 1, release: 1 });
 errorEventSchema.index({ ts: 1 }, ttl);
 
 // One row per distinct error (same fingerprint), like Sentry's issues.

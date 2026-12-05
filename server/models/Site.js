@@ -18,6 +18,15 @@ const siteSchema = new mongoose.Schema(
         public: { type: Boolean, default: false },
         sampleRate: { type: Number, default: 1, min: 0.01, max: 1 },
         budgets: budgetFields,
+        // Where alerts go: a Discord or Slack incoming-webhook URL.
+        alerts: {
+            webhook: { type: String, default: "" },
+            onBudget: { type: Boolean, default: true },
+            onNewIssue: { type: Boolean, default: true },
+            onRegression: { type: Boolean, default: true },
+            // Metrics currently over budget, so each breach alerts once.
+            overBudget: { type: [String], default: [] }
+        },
         // The demo store: traffic is generated, topped up lazily on read.
         simulated: { type: Boolean, default: false },
         simulatedUntil: Date
@@ -36,7 +45,14 @@ siteSchema.methods.toPublic = function (isOwner) {
         isOwner: Boolean(isOwner),
         createdAt: this.createdAt
     };
-    if (isOwner) Object.assign(out, { key: this.key, sampleRate: this.sampleRate });
+    if (isOwner) {
+        const a = this.alerts || {};
+        Object.assign(out, {
+            key: this.key,
+            sampleRate: this.sampleRate,
+            alerts: { webhook: a.webhook || "", onBudget: a.onBudget !== false, onNewIssue: a.onNewIssue !== false, onRegression: a.onRegression !== false }
+        });
+    }
     return out;
 };
 

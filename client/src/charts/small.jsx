@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { fmtInt, fmtPct, RATING } from "../lib.js";
 import { RatingIcon } from "../components/ui.jsx";
-import { fmtBucket, linear, useWidth } from "./scale.js";
+import { fmtBucket, INK, linear, useWidth } from "./scale.js";
 
 // Stacked 100% bar with 2px gaps; the labels underneath carry the meaning.
 export function DistributionBar({ dist, labels = true }) {
@@ -46,8 +46,8 @@ export function Sparkbars({ buckets, from, to, bucketMs, width = 120, height = 2
     const w = width / n;
     return (
         <svg width={width} height={height} aria-hidden="true" className="block">
-            <line x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} stroke="#e2e8f0" />
-            {counts.map((c, i) => (c ? <rect key={i} x={i * w + 0.5} y={height - 1 - (c / max) * (height - 3)} width={Math.max(1, w - 1)} height={(c / max) * (height - 3)} rx="1" fill="#6a4ce2" /> : null))}
+            <line x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} stroke={INK.track} />
+            {counts.map((c, i) => (c ? <rect key={i} x={i * w + 0.5} y={height - 1 - (c / max) * (height - 3)} width={Math.max(1, w - 1)} height={(c / max) * (height - 3)} rx="1" fill={INK.bar} /> : null))}
         </svg>
     );
 }
@@ -74,7 +74,7 @@ export function DailyBars({ days, height = 120, label = "events" }) {
                 <svg width={width} height={height} role="img" aria-label={`${label} per day, last 30 days`} onMouseLeave={() => setHover(null)}>
                     {[0, max].map(v => (
                         <g key={v}>
-                            <line x1={pad.l} x2={width - pad.r} y1={y(v)} y2={y(v)} stroke={v ? "#e7e7e7" : "#c2c2c2"} />
+                            <line x1={pad.l} x2={width - pad.r} y1={y(v)} y2={y(v)} stroke={v ? INK.grid : INK.axis} />
                             <text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize="10.5" fill="#666">
                                 {v}
                             </text>
@@ -83,7 +83,7 @@ export function DailyBars({ days, height = 120, label = "events" }) {
                     {list.map((d, i) => (
                         <g key={d.t} onMouseEnter={() => setHover(i)}>
                             <rect x={x(i)} y={pad.t} width={bw} height={height - pad.t - pad.b} fill="transparent" />
-                            {d.n > 0 && <rect x={x(i) + 1} y={y(d.n)} width={Math.max(1, bw - 2)} height={y(0) - y(d.n)} rx={Math.min(3, bw / 3)} fill={hover === i ? "#4a2fae" : "#6a4ce2"} />}
+                            {d.n > 0 && <rect x={x(i) + 1} y={y(d.n)} width={Math.max(1, bw - 2)} height={y(0) - y(d.n)} rx={Math.min(3, bw / 3)} fill={hover === i ? INK.barHover : INK.bar} />}
                         </g>
                     ))}
                     {[0, 15, 29].map(i => (
@@ -94,7 +94,7 @@ export function DailyBars({ days, height = 120, label = "events" }) {
                 </svg>
             )}
             {hover != null && (
-                <div className="pointer-events-none absolute top-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs shadow" style={{ left: Math.min(x(hover), width - 130) }}>
+                <div className="pointer-events-none absolute top-0 rounded-md border border-slate-200 bg-surface px-2 py-1 text-xs shadow" style={{ left: Math.min(x(hover), width - 130) }}>
                     <b className="tabular">{fmtInt(list[hover].n)}</b> {label} · {fmtBucket(list[hover].t, 86_400_000)}
                 </div>
             )}
@@ -103,7 +103,7 @@ export function DailyBars({ days, height = 120, label = "events" }) {
 }
 
 // Horizontal share bar for breakdown lists (single series: no legend).
-export function ShareBar({ value, color = "#94a3b8" }) {
+export function ShareBar({ value, color = INK.marker }) {
     return (
         <span className="block h-1.5 w-full rounded-full bg-slate-100">
             <span className="block h-full rounded-full" style={{ width: `${Math.max(1, value * 100)}%`, background: color }} />

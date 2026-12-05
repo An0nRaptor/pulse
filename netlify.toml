@@ -1,0 +1,36 @@
+[build]
+  command = "npm run build"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["mongoose", "bcryptjs"]
+
+# Keeps the demo current and checks budgets for alerts.
+[functions."hourly"]
+  schedule = "@hourly"
+
+# API lives in one function on the same domain: no CORS, no separate server.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Single-page app: let React Router handle every other path.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The tracking script: short cache so fixes reach sites within the hour.
+[[headers]]
+  for = "/pulse.js"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

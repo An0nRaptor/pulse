@@ -5,6 +5,9 @@ import { HttpError, optionalAuth, requireAuth, route } from "../lib.js";
 import { ownedSite, readableSite } from "../access.js";
 import { forgetSiteKey } from "./collect.js";
 import { METRICS } from "../vitals.js";
+import { cleanWebhook } from "../alerts.js";
+import Alert from "../models/Alert.js";
+import Insight from "../models/Insight.js";
 
 const router = Router();
 
@@ -80,6 +83,10 @@ router.patch("/sites/:id", requireAuth, route(async (req, res) => {
             if (b.budgets[metric] !== undefined && Number.isFinite(v) && v > 0) site.budgets[metric] = v;
         }
     }
+    if (b.alerts && typeof b.alerts === "object") {
+        if (b.alerts.webhook !== undefined) site.alerts.webhook = cleanWebhook(b.alerts.webhook);
+        for (const k of ["onBudget", "onNewIssue", "onRegression"]) if (b.alerts[k] !== undefined) site.alerts[k] = Boolean(b.alerts[k]);
+    }
     await site.save();
     forgetSiteKey(site.key);
     res.json({ site: site.toPublic(true) });
@@ -97,7 +104,7 @@ router.delete("/sites/:id", requireAuth, route(async (req, res) => {
     const site = await ownedSite(req);
     forgetSiteKey(site.key);
     const filter = { site: site._id };
-    await Promise.all([PageView.deleteMany(filter), Vital.deleteMany(filter), ErrorEvent.deleteMany(filter), Issue.deleteMany(filter)]);
+    await Promise.all([PageView.deleteMany(filter), Vital.deleteMany(filter), ErrorEvent.deleteMany(filter), Issue.deleteMany(filter), Alert.deleteMany(filter), Insight.deleteMany(filter)]);
     await site.deleteOne();
     res.status(204).end();
 }));

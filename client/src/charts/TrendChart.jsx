@@ -133,7 +133,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
                             if (showLabel) lastReleaseLabelX = rx;
                             return (
                                 <g key={r.release}>
-                                    <line x1={rx} x2={rx} y1={M.top - 6} y2={H + STRIP - 2} stroke="#94a3b8" strokeDasharray="2 3" />
+                                    <line x1={rx} x2={rx} y1={M.top - 6} y2={H + STRIP - 2} stroke={INK.marker} strokeDasharray="2 3" />
                                     {showLabel && (
                                         <text x={rx + 4} y={M.top - 10} fontSize="10.5" fill={INK.text} fontWeight="600">
                                             v{r.release}
@@ -144,7 +144,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
                         })}
                     {/* Lines */}
                     {keys.map(k => (
-                        <path key={k} d={linePath(data.series[k], geo.x, geo.y, bucketMs)} fill="none" stroke={SERIES[k]?.color || "#257de0"} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                        <path key={k} d={linePath(data.series[k], geo.x, geo.y, bucketMs)} fill="none" stroke={SERIES[k]?.color || INK.series1} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
                     ))}
                     {keys.length > 1 &&
                         endLabels.map(l => (
@@ -171,7 +171,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
                             const t = new Date(b.t).getTime();
                             const x0 = geo.x(t) + 1;
                             const w = Math.max(1, geo.x(t + bucketMs) - geo.x(t) - 2);
-                            return <rect key={t} x={x0} y={geo.sy(b.views)} width={w} height={Math.max(1, STRIP - 4 - geo.sy(b.views))} rx={Math.min(2, w / 2)} fill={hover === t ? "#64748b" : "#cbd5e1"} />;
+                            return <rect key={t} x={x0} y={geo.sy(b.views)} width={w} height={Math.max(1, STRIP - 4 - geo.sy(b.views))} rx={Math.min(2, w / 2)} fill={hover === t ? INK.stripHover : INK.strip} />;
                         })}
                         <line x1={M.left} x2={width - M.right} y1={STRIP - 4} y2={STRIP - 4} stroke={INK.axis} />
                         {geo.time.ticks
@@ -194,7 +194,7 @@ export default function TrendChart({ data, metric, view = "chart" }) {
 function Tooltip({ x, width, title, rows, views, deploys, metric }) {
     const left = x > width - 230 ? x - 222 : x + 14;
     return (
-        <div className="pointer-events-none absolute top-4 z-10 w-52 rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-lg" style={{ left }}>
+        <div className="pointer-events-none absolute top-4 z-10 w-52 rounded-lg border border-slate-200 bg-surface p-3 text-xs shadow-lg" style={{ left }}>
             <p className="font-semibold text-slate-900">{title}</p>
             <ul className="mt-2 space-y-1.5">
                 {rows.map(r => (
@@ -225,7 +225,7 @@ function TrendTable({ data, keys, metric, buckets }) {
         <div className="max-h-[300px] overflow-auto">
             <table className="w-full text-sm">
                 <caption className="sr-only">{METRICS[metric].name}, 75th percentile by period</caption>
-                <thead className="sticky top-0 bg-white text-left text-xs text-slate-500">
+                <thead className="sticky top-0 bg-surface text-left text-xs text-slate-500">
                     <tr>
                         <th className="py-2 pr-4 font-medium">Period</th>
                         {keys.map(k => (

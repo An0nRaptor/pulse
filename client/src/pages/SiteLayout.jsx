@@ -8,7 +8,7 @@ function LivePill({ siteId }) {
     const { data } = useApi(`/sites/${siteId}/live`, { poll: 30_000 });
     if (!data) return null;
     return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200" title="Visitors active in the last 5 minutes">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200" title="Visitors active in the last 5 minutes">
             <span className={`h-2 w-2 rounded-full ${data.live ? "animate-pulse bg-emerald-500" : "bg-slate-300"}`} />
             {data.live} {data.live === 1 ? "visitor" : "visitors"} now
         </span>
@@ -65,16 +65,21 @@ export default function SiteLayout() {
     const keep = search ? `?${search}` : "";
     const tabs = [
         ["", "Overview"],
+        ["live", "Live"],
+        ["releases", "Releases"],
         ["pages", "Pages"],
         ["issues", "Issues"],
+        ["alerts", "Alerts"],
         ...(site.isOwner ? [["settings", "Settings"]] : [])
     ];
     const tab = ({ isActive }) => `-mb-px border-b-2 px-1 pb-3 text-sm font-medium transition ${isActive ? "border-brand-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`;
-    const showFilters = !pathname.endsWith("/settings") && !/\/issues\/[^/]+$/.test(pathname);
+    // Range/device filters apply to Overview, Pages and the Issues list only.
+    const section = pathname.replace(`/sites/${id}`, "");
+    const showFilters = ["", "/", "/pages", "/issues"].includes(section);
 
     return (
         <div>
-            <div className="border-b border-slate-200 bg-white">
+            <div className="border-b border-slate-200 bg-surface">
                 <div className="page pt-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
@@ -105,9 +110,9 @@ export default function SiteLayout() {
                             )}
                         </p>
                     )}
-                    <nav className="mt-5 flex gap-6" aria-label="Site sections">
+                    <nav className="-mx-4 mt-5 flex gap-6 overflow-x-auto whitespace-nowrap px-4 sm:mx-0 sm:px-0" aria-label="Site sections">
                         {tabs.map(([to, label]) => (
-                            <NavLink key={to} to={`/sites/${id}${to ? "/" + to : ""}${to === "settings" ? "" : keep}`} end={to === ""} className={tab}>
+                            <NavLink key={to} to={`/sites/${id}${to ? "/" + to : ""}${["", "pages", "issues"].includes(to) ? keep : ""}`} end={to === ""} className={tab}>
                                 {label}
                             </NavLink>
                         ))}

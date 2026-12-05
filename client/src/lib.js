@@ -138,3 +138,20 @@ export const flag = code => (/^[A-Z]{2}$/.test(code || "") ? String.fromCodePoin
 // The <script> tag a customer pastes into their site.
 export const snippetFor = (key, release = "") =>
     `<script defer src="${location.origin}/pulse.js" data-key="${key}"${release ? ` data-release="${release}"` : ""}></script>`;
+
+// ---------- Server features (AI on/off) ----------
+
+let metaPromise = null;
+// Fetched once per page load and shared.
+export function useMeta() {
+    const [meta, setMeta] = useState(null);
+    useEffect(() => {
+        metaPromise ||= api("/meta").catch(() => ({ ai: false }));
+        let live = true;
+        metaPromise.then(m => live && setMeta(m));
+        return () => {
+            live = false;
+        };
+    }, []);
+    return meta;
+}

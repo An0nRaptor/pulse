@@ -3,6 +3,7 @@
 import crypto from "node:crypto";
 import { ErrorEvent, Issue, PageView, Vital } from "./models/events.js";
 import { MAX_VALUE, METRICS, rate } from "./vitals.js";
+import { alertIssues } from "./alerts.js";
 
 // ---------- Visitor context ----------
 
@@ -117,8 +118,11 @@ export function describeError({ type = "Error", message = "", stack = "" }) {
 export const IGNORED_ERROR = /^Script error\.?$|ResizeObserver loop limit exceeded|chrome-extension:|moz-extension:|safari-extension:/i;
 
 // items: [{ ts, type, message, stack, breadcrumbs, path, session, device, … }]
-export async function recordErrors(siteId, items) {
+// Alerts are sent for issues seen for the first time and for resolved ones
+// that come back.
+export async function recordErrors(site, items) {
     if (!items.length) return 0;
+    const siteId = site._id;
     const groups = new Map();
     for (const item of items) {
         const d = describeError(item);
@@ -134,7 +138,7 @@ export async function recordErrors(siteId, items) {
     }
 
     const groupList = [...groups.values()];
-    await Issue.bulkWrite(
+    const upserts = await Issue.bulkWrite(
         groupList.map(({ d, first, last, n }) => ({
             updateOne: {
                 filter: { site: siteId, fingerprint: d.fingerprint },
@@ -151,7 +155,9 @@ export async function recordErrors(siteId, items) {
         { ordered: false }
     );
     // A resolved issue that happens again after it was resolved is a regression.
-    await Issue.bulkWrite(
+    const resolved = await Issue.find({ site: siteId, status: "resolved", fingerprint: { $in: [...groups.keys()] } }, { fingerprint: 1, resolvedAt: 1 }).lean();
+    const regressed = resolved.filter(i => i.resolvedAt < groups.get(i.fingerprint).last.ts);
+    if (regressed.length) await Issue.bulkWrite(
         groupList.map(({ d, last }) => ({
             updateOne: {
                 filter: { site: siteId, fingerprint: d.fingerprint, status: "resolved", resolvedAt: { $lt: last.ts } },
@@ -161,8 +167,14 @@ export async function recordErrors(siteId, items) {
         { ordered: false }
     );
 
-    const issues = await Issue.find({ site: siteId, fingerprint: { $in: [...groups.keys()] } }, { fingerprint: 1 }).lean();
+    const issues = await Issue.find({ site: siteId, fingerprint: { $in: [...groups.keys()] } }, { fingerprint: 1, type: 1, message: 1, regressedAt: 1 }).lean();
     const idOf = new Map(issues.map(i => [i.fingerprint, i._id]));
+    const byFp = new Map(issues.map(i => [i.fingerprint, i]));
+    const createdIdx = Object.keys(upserts.upsertedIds || {}).map(Number);
+    await alertIssues(site, {
+        created: createdIdx.map(k => groupList[k]).map(g => ({ ...byFp.get(g.d.fingerprint), firstSeen: g.first.ts, path: g.first.path, release: g.first.release })),
+        regressed: regressed.map(r => ({ ...byFp.get(r.fingerprint), path: groups.get(r.fingerprint).last.path, release: groups.get(r.fingerprint).last.release }))
+    });
     await ErrorEvent.insertMany(
         items.map(({ fingerprint, type, ...rest }) => ({
             ...rest,
@@ -231,7 +243,7 @@ export async function ingestBeacon(site, body, { ua, country, now = new Date() }
     await Promise.all([
         pageViews.length && PageView.insertMany(pageViews, { ordered: false }),
         vitals.length && Vital.insertMany(vitals, { ordered: false }),
-        recordErrors(site._id, errors)
+        recordErrors(site, errors)
     ]);
     return { pageViews: pageViews.length, vitals: vitals.length, errors: errors.length };
 }

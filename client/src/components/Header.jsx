@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "../auth.jsx";
 import { useDemoId } from "../demo.js";
+import { setTheme, useTheme } from "../theme.js";
+
+function ThemeToggle() {
+    const theme = useTheme();
+    const next = theme === "dark" ? "light" : "dark";
+    return (
+        <button onClick={() => setTheme(next)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900" aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+        </button>
+    );
+}
 
 export function Logo({ className = "" }) {
     return (
@@ -34,12 +45,12 @@ function UserMenu({ user, logout }) {
     return (
         <div ref={ref} className="relative">
             <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-slate-100">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{user.name[0]?.toUpperCase()}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-surface">{user.name[0]?.toUpperCase()}</span>
                 <span className="hidden text-sm font-medium sm:inline">{user.name}</span>
                 <ChevronDown className="h-4 w-4 text-slate-500" />
             </button>
             {open && (
-                <div className="animate-pop absolute right-0 top-11 z-40 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                <div className="animate-pop absolute right-0 top-11 z-40 w-56 rounded-xl border border-slate-200 bg-surface p-1.5 shadow-lg">
                     <p className="truncate px-3 py-2 text-xs text-slate-500">{user.email}</p>
                     <button
                         onClick={() => {
@@ -61,7 +72,7 @@ export default function Header() {
     const demoId = useDemoId();
     const link = ({ isActive }) => `rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? "bg-slate-100 text-slate-900" : "text-slate-600 hover:text-slate-900"}`;
     return (
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-surface/90 backdrop-blur">
             <div className="page flex h-14 items-center gap-4">
                 <Logo />
                 <nav className="flex items-center gap-1">
@@ -76,7 +87,8 @@ export default function Header() {
                         </NavLink>
                     )}
                 </nav>
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                    <ThemeToggle />
                     {ready && user && <UserMenu user={user} logout={logout} />}
                     {ready && !user && (
                         <>

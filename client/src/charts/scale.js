@@ -1,12 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 
+// Light and dark steps of the same palette (dark ones validated against the
+// dark surface). Read at render time, so a theme switch re-colours charts.
+const isDark = () => typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+const pair = (light, dark) => ({ get: () => (isDark() ? dark : light) });
+const themed = spec => Object.defineProperties({}, Object.fromEntries(Object.entries(spec).map(([k, p]) => [k, { get: p.get, enumerable: true }])));
+
 // Series colours (validated categorical slots 1 and 2; see README).
+const series = (label, light, dark) => themed({ label: { get: () => label }, color: pair(light, dark) });
 export const SERIES = {
-    desktop: { label: "Desktop", color: "#257de0" },
-    mobile: { label: "Mobile", color: "#f47230" },
-    tablet: { label: "Tablet", color: "#257de0" }
+    desktop: series("Desktop", "#257de0", "#338ced"),
+    mobile: series("Mobile", "#f47230", "#e76624"),
+    tablet: series("Tablet", "#257de0", "#338ced")
 };
-export const INK = { grid: "#e7e7e7", axis: "#c2c2c2", text: "#666666", strong: "#191919" };
+export const INK = themed({
+    grid: pair("#e7e7e7", "#303030"),
+    axis: pair("#c2c2c2", "#474747"),
+    text: pair("#666666", "#9c9c9c"),
+    strong: pair("#191919", "#efefef"),
+    marker: pair("#94a3b8", "#6b6e7b"),
+    track: pair("#e2e8f0", "#2a2b33"),
+    strip: pair("#cbd5e1", "#3d3f49"),
+    stripHover: pair("#64748b", "#9c9c9c"),
+    bar: pair("#6a4ce2", "#9887ef"),
+    barHover: pair("#4a2fae", "#ad9ff2"),
+    series1: pair("#257de0", "#338ced")
+});
 
 export function useWidth() {
     const ref = useRef(null);

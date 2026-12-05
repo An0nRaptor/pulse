@@ -3,6 +3,58 @@
 @tailwind utilities;
 
 @layer base {
+    :root {
+        color-scheme: light;
+        --slate-50: 248 250 252;
+        --slate-100: 241 245 249;
+        --slate-200: 226 232 240;
+        --slate-300: 203 213 225;
+        --slate-400: 148 163 184;
+        --slate-500: 100 116 139;
+        --slate-600: 71 85 105;
+        --slate-700: 51 65 85;
+        --slate-800: 30 41 59;
+        --slate-900: 15 23 42;
+        --slate-950: 2 6 23;
+        --brand-50: 243 241 254;
+        --brand-100: 231 227 252;
+        --brand-200: 208 200 248;
+        --brand-300: 173 159 242;
+        --brand-400: 138 116 234;
+        --brand-500: 106 76 226;
+        --brand-600: 90 59 208;
+        --brand-700: 74 47 174;
+        --brand-800: 61 40 141;
+        --brand-900: 51 36 112;
+        --surface: 255 255 255;
+        --success: 0 108 16;
+    }
+    :root.dark {
+        color-scheme: dark;
+        --slate-50: 12 12 15;
+        --slate-100: 30 31 37;
+        --slate-200: 42 43 51;
+        --slate-300: 61 63 73;
+        --slate-400: 104 107 120;
+        --slate-500: 145 148 160;
+        --slate-600: 170 173 184;
+        --slate-700: 199 201 210;
+        --slate-800: 222 224 230;
+        --slate-900: 240 241 245;
+        --slate-950: 250 250 252;
+        --brand-50: 36 30 70;
+        --brand-100: 48 40 94;
+        --brand-200: 70 58 136;
+        --brand-300: 104 88 190;
+        --brand-400: 140 122 235;
+        --brand-500: 152 135 239;
+        --brand-600: 168 152 242;
+        --brand-700: 186 174 245;
+        --brand-800: 206 198 248;
+        --brand-900: 226 221 252;
+        --surface: 22 23 28;
+        --success: 83 197 86;
+    }
     body {
         @apply bg-slate-50 font-sans text-slate-800 antialiased;
     }
@@ -12,7 +64,7 @@
         @apply tracking-tight text-slate-900;
     }
     :focus-visible {
-        @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+        @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-surface;
     }
 }
 
@@ -24,22 +76,22 @@
         @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
     }
     .btn-primary {
-        @apply btn bg-slate-900 text-white hover:bg-slate-700;
+        @apply btn bg-slate-900 text-surface hover:bg-slate-700;
     }
     .btn-brand {
-        @apply btn bg-brand-600 text-white hover:bg-brand-700;
+        @apply btn bg-brand-600 text-surface hover:bg-brand-700;
     }
     .btn-secondary {
-        @apply btn border border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50;
+        @apply btn border border-slate-300 bg-surface text-slate-800 hover:border-slate-400 hover:bg-slate-50;
     }
     .btn-ghost {
         @apply btn px-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900;
     }
     .btn-danger {
-        @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+        @apply btn border border-red-200 bg-surface text-red-700 hover:bg-red-50;
     }
     .input {
-        @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
+        @apply w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20;
     }
     .label {
         @apply mb-1.5 block text-sm font-medium text-slate-800;
@@ -48,7 +100,7 @@
         @apply mt-1 text-xs text-slate-500;
     }
     .card {
-        @apply rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40;
+        @apply rounded-xl border border-slate-200 bg-surface shadow-sm shadow-slate-200/40 dark:shadow-none;
     }
     .tabular {
         font-variant-numeric: tabular-nums;
@@ -71,4 +123,106 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Dark mode: the few tinted status colours (red/amber/green) used for
+   alerts and badges, re-stepped for the dark surface. */
+.dark .bg-red-50,
+.dark .hover\:bg-red-50:hover {
+    background-color: rgb(127 29 29 / 0.28);
+}
+.dark .bg-red-50\/60 {
+    background-color: rgb(127 29 29 / 0.2);
+}
+.dark .text-red-700,
+.dark .text-red-600 {
+    color: rgb(248 113 113);
+}
+.dark .border-red-200,
+.dark .ring-red-200,
+.dark .ring-red-300 {
+    --tw-ring-color: rgb(153 27 27 / 0.7);
+    border-color: rgb(153 27 27 / 0.7);
+}
+.dark .bg-amber-50 {
+    background-color: rgb(120 53 15 / 0.3);
+}
+.dark .text-amber-800,
+.dark .text-amber-700 {
+    color: rgb(251 191 36);
+}
+.dark .ring-amber-200 {
+    --tw-ring-color: rgb(146 64 14 / 0.7);
+}
+.dark .bg-emerald-50 {
+    background-color: rgb(6 78 59 / 0.35);
+}
+.dark .text-emerald-800 {
+    color: rgb(83 197 86);
+}
+.dark .ring-emerald-200 {
+    --tw-ring-color: rgb(6 95 70 / 0.7);
+}
+/* Map tiles have no dark style; invert them and turn the hues back. */
+.dark .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}
+.dark .leaflet-container {
+    background: rgb(var(--slate-100));
+}
+
+/* Live map: a dot with a ring that pulses outward. */
+.live-dot {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+.live-dot::before,
+.live-dot span {
+    position: absolute;
+    inset: 4px;
+    border-radius: 9999px;
+    background: #0aac23;
+    box-shadow: 0 0 0 2px rgb(var(--surface));
+    content: "";
+}
+.live-dot span {
+    inset: 0;
+    background: rgb(10 172 35 / 0.4);
+    box-shadow: none;
+    animation: live-ring 1.8s ease-out infinite;
+}
+@keyframes live-ring {
+    from {
+        transform: scale(0.4);
+        opacity: 1;
+    }
+    to {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+@keyframes row-in {
+    from {
+        background-color: rgb(var(--brand-100));
+    }
+}
+.row-new {
+    animation: row-in 2.5s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    .live-dot span,
+    .row-new {
+        animation: none;
+    }
+}
+.dark .leaflet-bar a,
+.dark .leaflet-container .leaflet-control-attribution {
+    background: rgb(var(--surface));
+    color: rgb(var(--slate-800));
+    border-color: rgb(var(--slate-200));
+}
+.dark .leaflet-container .leaflet-control-attribution a {
+    color: rgb(var(--brand-600));
 }
